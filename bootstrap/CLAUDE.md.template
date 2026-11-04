@@ -34,6 +34,10 @@
 - Failure modes: `docs/failure-modes.md`
 - Architecture: `docs/architecture/`
 
+## Security tooling
+
+- Security skills are installed via `.claude/settings.json` (Trail of Bits + OWASP plugins). The security reviewer uses them per `<playbook path>/engineering/security-skills.md`. Heavy scans (`static-analysis`) need `codeql`/`semgrep` on the machine: <installed / not installed>.
+
 ## Recorded limitations / project-specific constraints
 
 - <none yet — add any tooling/access limitation discovered, so future agents don't re-discover it>

@@ -11,6 +11,8 @@ Operator confirms the `gh` CLI is authenticated on their machine (one-time; oper
 ## 3. CC stamps the scaffold
 CC creates the repo(s) with basic branch protection, the folder structure, all doc skeletons (from `project-skeleton/`), `.gitignore` (from `gitignore.template`), and a populated `CLAUDE.md` (from `CLAUDE.md.template`).
 
+Also stamp `.claude/settings.json` from `claude-settings.json.template` (installs the security skills — see `engineering/security-skills.md`). For multi-repo, every **code** repo gets it, since that's where the reviewers run.
+
 For a multi-repo project: a dedicated docs-only **hub repo** holds `CLAUDE.md` + `docs/` + `orchestration/`; each code repo carries a one-line pointer to the hub.
 
 ## 4. Tracker setup

@@ -15,6 +15,7 @@ On **every** code change, before opening the PR, CC spins three reviewers **in p
 
 - **Self-gating.** First step: does the diff touch any security surface — auth, secrets, payments, PII, untrusted input? No → one-line "no security surface" verdict, stop. Yes → full security review.
 - Self-gating (vs an orchestrator-applied gate) because security surfaces hide — the specialist is better placed than a generalist to spot a non-obvious one.
+- When it does run a full review, it uses the project's installed security skills — `differential-review`, `insecure-defaults`, `sharp-edges`, `owasp-security` — and states which it ran. After any security-bug fix it also runs `variant-analysis`. See [`security-skills.md`](security-skills.md). If the plugins aren't installed, it says so in the verdict rather than silently falling back.
 
 ### Architecture agent — Diff mode
 

@@ -37,7 +37,7 @@ The single human is the **operator** (the owner): sets priorities, final authori
 ## Repo map
 
 - `common/` — practices shared by all work: roles, decision Q&A, session lifecycle, lesson capture, handoff protocol, team-expansion.
-- `engineering/` — the engineering SDLC: the 7-step cycle, review agents, conventions, the return contract.
+- `engineering/` — the engineering SDLC: the 7-step cycle, review agents, security skills, conventions, the return contract.
 - `business/` — the lighter business process.
 - `global/` — cross-project accumulated knowledge: engineering + business learnings, estimation calibration, reusable playbooks.
 - `bootstrap/` — the kit for standing up a new project.
