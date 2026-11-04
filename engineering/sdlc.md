@@ -13,6 +13,7 @@ Turn a raw idea or bug into a fully-decided unit of work.
 - **Triage:** trivial → fast lane (skip to Code; commit + a one-line decisions-log row; no ticket, brief, or review). Otherwise → full Scope. *Trivial* = no schema change, no new/changed user-facing rule, small single-surface diff, no new dependency; orchestrator and operator both agree.
 - Decision Q&A on every fork; research as needed.
 - **Review gate (size/risk-gated):** for any architecture change, the senior-architect agent runs in Scope mode — reviews the whole application architecture, flags risks, suggests changes; its written review feeds the decision Q&A before anything locks.
+- **Security design check:** if the work adds or changes auth, PII, payments, file upload, or an external integration, the senior-architect agent's Scope-mode review uses the `owasp-security` skill as its checklist (see `security-skills.md`).
 - **Cost tracking:** for cloud or recurring-cost projects, the orchestrator surfaces cost-tracking as a default-on decision (opt-out recorded) — see `conventions.md`.
 - Each locked decision recorded (one line in decisions-log, reasoning in decision-qa-log).
 - Tracker ticket created (Backlog, ready to brief), with an initial estimate.
@@ -34,7 +35,7 @@ Turn a scoped ticket into an executable spec for CC.
   7. Test + quality-gate expectations — test what a senior engineer would test; meaningful coverage of correctness-critical and regression-prone logic
   8. Out of scope / explicitly deferred
   9. Estimate
-  10. Return requirements — the Return Contract fields CC must hand back, plus drift-reporting and closure reminders
+  10. Return requirements — the Return Contract fields CC must hand back, plus drift-reporting and closure reminders. Always includes: the security reviewer's verdict **and which security skills it ran** (or "no security surface").
 - **Brief-writing convention:** every brief explicitly directs CC to parallelize its own execution where the work decomposes.
 - **Parallelization pass:** once tickets are briefed, the orchestrator groups the ready set into parallel-safe batches — tickets whose files-to-touch don't overlap and that can run on independent branches. It proposes the batches; the operator runs them as separate concurrent CC sessions.
 - Lifecycle: the brief file is kept through the session, deleted at wrap-up (closed tickets only).
@@ -49,14 +50,14 @@ CC builds the briefed work.
 - CC implements the scope; parallelizes its own execution per the brief.
 - CC writes tests — senior-engineer judgment.
 - CC runs quality gates — lint + type-check + full test suite; all pass before handoff.
-- **Self-review:** before opening the PR, CC spins three reviewers in parallel on the diff — independent code reviewer, security reviewer, architecture agent (Diff mode); see `review-agents.md`. CC addresses findings; findings + resolutions go verbatim into the return file.
+- **Self-review:** before opening the PR, CC spins three reviewers in parallel on the diff — independent code reviewer, security reviewer, architecture agent (Diff mode); see `review-agents.md`. CC addresses findings; findings + resolutions go verbatim into the return file. The security reviewer runs the installed security skills (`differential-review`, `insecure-defaults`, `sharp-edges`, `owasp-security`) and names the ones it ran; if the plugins are missing it says so. The PR's CI security scan (`security.yml`, see `security-skills.md`) must also be green.
 - CC commits to a per-ticket branch; CC is the sole committer; Conventional Commits + ticket ID.
 - CC opens a PR; the PR description = Return Contract checkpoint 1.
 - Exit: PR open, checkpoint-1 return filled.
 
 ## Review gate (between Step 3 and Step 4)
 
-The orchestrator reviews the diff against the brief + the checkpoint-1 return. Approve → CC merges. Request changes → CC iterates until clean.
+The orchestrator reviews the diff against the brief + the checkpoint-1 return. A return with no security verdict (or no list of skills run) is sent back. Approve → CC merges. Request changes → CC iterates until clean.
 
 ## Step 4 — Deploy
 
@@ -101,4 +102,5 @@ Orchestrator finalizes the ticket. Consumes the return file.
 - Decisions-log gets its one-line ship entry.
 - Lessons confirmed landed (failure-modes; global learnings if generalizable).
 - Out-of-scope findings → new tickets.
+- If the ticket fixed a security bug, `variant-analysis` was run for the same root cause elsewhere before closing (variants found → new tickets).
 - Exit: ticket Done; records consistent across tracker, decisions-log, drift-log, estimation log, lessons.

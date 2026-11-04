@@ -38,6 +38,14 @@ The article itself notes Snyk's ToxicSkills research (prompt injection / malicio
 
 Skills are invoked by the **security reviewer subagent**, not by the orchestrator (who never touches source). Typical calls: `/differential-review` on the diff, `/insecure-defaults:audit`, the `sharp-edges` and `owasp-security` skills auto-trigger on matching work, `/variant-analysis` after a security fix. Their output goes verbatim into the return file like any other reviewer finding. Zero findings is not proof of clean code — the reviewer's verdict should say what was and wasn't covered.
 
+## What enforces this
+
+Honest picture: the agent-side use is **process-enforced, not mechanically enforced** — it relies on CC briefing the security reviewer and on the orchestrator rejecting returns with no security verdict (`sdlc.md`, Step 2/3/review gate). Mechanical enforcement is the CI job `bootstrap/security.yml.template` (Semgrep on every PR + weekly), which runs regardless of agents. The two are complementary: CI catches known patterns reliably; the skills reason about intent and design.
+
+**First-ticket check on every new project:** confirm the security reviewer's verdict names the skills it actually ran. If the subagent can't see the plugins, record it in `CLAUDE.md` → "Recorded limitations" and have the reviewer be briefed with the skill instructions inline.
+
+**Not security-relevant:** non-code content (docs, copy, business artifacts) — these skills review code. The standing rule against pasting secrets still applies everywhere.
+
 ## Setup per project
 
 **New projects:** bootstrap stamps it (see `bootstrap-procedure.md` step 3) — `bootstrap/claude-settings.json.template` → `<project>/.claude/settings.json`, committed.

@@ -1,0 +1,29 @@
+# Stamp to <project>/.github/workflows/security.yml
+# Mechanical backstop for the agent security review: runs on every PR and weekly,
+# whether or not an agent remembered to. See engineering/security-skills.md.
+name: security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 9 * * 1"   # Mondays 09:00 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  semgrep:
+    runs-on: ubuntu-latest
+    container:
+      # TODO at stamp time: pin to a specific version tag (or digest) instead of latest.
+      image: semgrep/semgrep:latest
+    steps:
+      - uses: actions/checkout@v4
+      # Registry rulesets only; --metrics=off stops usage telemetry.
+      # --error fails the job on findings. Triage via inline `# nosemgrep: <rule-id>` + reason.
+      - run: semgrep scan --config p/default --config p/owasp-top-ten --metrics=off --error
+
+# Add per-stack dependency auditing in the project (e.g. `npm audit --omit=dev --audit-level=high`)
+# as a second job if the project has a lockfile.
